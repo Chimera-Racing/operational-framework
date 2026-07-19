@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chimera Racing — Operational Framework Proposal</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Oswald:wght@400;500;600;700&display=swap');
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #FCFCFA;
+    --bg-dark: #0D0D0D;
+    --card: #FFFFFF;
+    --card-dark: #F5F4F0;
+    --text: #1A1A1A;
+    --text-muted: #6B6B6B;
+    --red: #E10600;
+    --gold: #D4AF37;
+    --gold-light: rgba(212,175,55,0.08);
+    --red-light: rgba(225,6,0,0.05);
+    --border: rgba(0,0,0,0.08);
+    --green: #1B7A3D;
+    --green-light: rgba(27,122,61,0.06);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-weight: 400;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── COVER ── */
+  .cover {
+    background: var(--bg-dark);
+    color: #FFF;
+    padding: 5rem 3rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 40%;
+    height: 100%;
+    background: linear-gradient(135deg, transparent 0%, rgba(225,6,0,0.06) 50%, rgba(212,175,55,0.08) 100%);
+  }
+  .cover-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+  }
+  .cover-label {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+  }
+  .cover h1 {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    line-height: 1.15;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    margin-bottom: 1rem;
+  }
+  .cover h1 span { color: var(--red); }
+  .cover-sub {
+    font-size: 1rem;
+    color: rgba(255,255,255,0.6);
+    max-width: 600px;
+    line-height: 1.8;
+    margin-bottom: 2rem;
+  }
+  .cover-meta {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.35);
+    letter-spacing: 0.05em;
+  }
+
+  /* ── LAYOUT ── */
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 3rem;
+  }
+
+  section {
+    padding: 3.5rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  section:last-of-type { border-bottom: none; }
+
+  .section-label {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.6rem;
+    font-weight: 500;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 0.5rem;
+  }
+
+  h2 {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 600;
+    font-size: 1.6rem;
+    color: var(--text);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    margin-bottom: 1rem;
+    line-height: 1.2;
+  }
+
+  h3 {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 500;
+    font-size: 1.05rem;
+    color: var(--text);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin: 2rem 0 0.75rem;
+  }
+
+  p {
+    font-size: 0.92rem;
+    line-height: 1.8;
+    color: var(--text);
+    margin-bottom: 1rem;
+  }
+  p.muted {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+
+  /* ── CALLOUT BOXES ── */
+  .callout {
+    padding: 1.25rem 1.5rem;
+    border-radius: 0 6px 6px 0;
+    margin: 1.5rem 0;
+  }
+  .callout-gold {
+    background: var(--gold-light);
+    border-left: 3px solid var(--gold);
+  }
+  .callout-red {
+    background: var(--red-light);
+    border-left: 3px solid var(--red);
+  }
+  .callout-green {
+    background: var(--green-light);
+    border-left: 3px solid var(--green);
+  }
+  .callout-title {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+  .callout-gold .callout-title { color: var(--gold); }
+  .callout-red .callout-title { color: var(--red); }
+  .callout-green .callout-title { color: var(--green); }
+  .callout p { margin-bottom: 0.5rem; font-size: 0.88rem; }
+  .callout p:last-child { margin-bottom: 0; }
+
+  /* ── COMPARISON TABLE ── */
+  .comparison {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin: 1.5rem 0;
+  }
+  .compare-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.25rem 1.5rem;
+  }
+  .compare-card.preferred {
+    border-color: var(--green);
+    background: var(--green-light);
+  }
+  .compare-card.rejected {
+    border-color: rgba(0,0,0,0.1);
+    opacity: 0.7;
+  }
+  .compare-card h4 {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+  .preferred h4 { color: var(--green); }
+  .rejected h4 { color: var(--text-muted); }
+  .compare-card p { font-size: 0.82rem; line-height: 1.7; margin-bottom: 0.5rem; }
+
+  /* ── STRUCTURE DIAGRAM ── */
+  .structure-diagram {
+    background: var(--bg-dark);
+    border-radius: 8px;
+    padding: 2.5rem 2rem;
+    margin: 2rem 0;
+    text-align: center;
+  }
+  .brand-top {
+    display: inline-block;
+    background: var(--red);
+    color: #FFF;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 600;
+    font-size: 1.1rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.75rem 2.5rem;
+    border-radius: 4px;
+    margin-bottom: 0.5rem;
+  }
+  .brand-tagline {
+    color: rgba(255,255,255,0.4);
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+  }
+  .connector-line {
+    width: 2px;
+    height: 30px;
+    background: rgba(255,255,255,0.15);
+    margin: 0 auto 1.5rem;
+  }
+  .pillars {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1rem;
+    max-width: 650px;
+    margin: 0 auto;
+  }
+  .pillar {
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 6px;
+    padding: 1rem;
+    text-align: center;
+  }
+  .pillar-icon {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
+  .pillar-name {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.3rem;
+  }
+  .pillar-desc {
+    font-size: 0.72rem;
+    color: rgba(255,255,255,0.45);
+    line-height: 1.5;
+  }
+
+  /* ── ROLES TABLE ── */
+  .roles-grid {
+    display: grid;
+    gap: 0.75rem;
+    margin: 1.5rem 0;
+  }
+  .role-row {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    align-items: start;
+  }
+  .role-title {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--red);
+    padding-top: 2px;
+  }
+  .role-desc {
+    font-size: 0.82rem;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  /* ── PROTOCOL TABLE ── */
+  .protocol-grid {
+    display: grid;
+    gap: 0.75rem;
+    margin: 1.5rem 0;
+  }
+  .protocol-row {
+    display: grid;
+    grid-template-columns: 120px 100px 1fr;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    align-items: start;
+  }
+  .protocol-what {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text);
+    padding-top: 2px;
+  }
+  .protocol-where {
+    font-size: 0.78rem;
+    color: var(--gold);
+    font-weight: 500;
+  }
+  .protocol-detail {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  /* ── DECISION MATRIX ── */
+  .decision-grid {
+    display: grid;
+    gap: 0.75rem;
+    margin: 1.5rem 0;
+  }
+  .decision-row {
+    display: grid;
+    grid-template-columns: 1fr 140px 140px;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    align-items: center;
+  }
+  .decision-row.header {
+    background: var(--bg-dark);
+    border-color: var(--bg-dark);
+  }
+  .decision-row.header span {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.7);
+  }
+  .decision-item {
+    font-size: 0.82rem;
+  }
+  .decision-who {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--red);
+  }
+  .decision-process {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  /* ── TIMELINE ── */
+  .timeline {
+    margin: 1.5rem 0;
+    position: relative;
+    padding-left: 2rem;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 6px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--border);
+  }
+  .timeline-item {
+    position: relative;
+    padding-bottom: 1.5rem;
+  }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -2rem;
+    top: 6px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--red);
+    border: 2px solid var(--bg);
+  }
+  .timeline-item.future::before {
+    background: var(--border);
+  }
+  .timeline-date {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.25rem;
+  }
+  .timeline-content {
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 2.5rem 3rem;
+    text-align: center;
+    border-top: 1px solid var(--border);
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  footer p {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    margin-bottom: 0.3rem;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .cover { padding: 3rem 1.5rem; }
+    .container { padding: 0 1.5rem; }
+    .comparison { grid-template-columns: 1fr; }
+    .pillars { grid-template-columns: 1fr; }
+    .protocol-row { grid-template-columns: 1fr; gap: 0.3rem; }
+    .decision-row { grid-template-columns: 1fr; gap: 0.3rem; }
+    .role-row { grid-template-columns: 1fr; gap: 0.3rem; }
+  }
+
+  @media print {
+    .cover { padding: 3rem 2rem; }
+    section { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="cover">
+  <div class="cover-inner">
+    <div class="cover-label">Chimera Racing — Internal Proposal</div>
+    <h1>Operational <span>Framework</span></h1>
+    <p class="cover-sub">A proposed structure for how Chimera Racing organises itself, communicates, makes decisions, and presents to sponsors. Built on feedback from commercial partners and designed to maximise competition performance with the team we have.</p>
+    <p class="cover-meta">Prepared by Yusuf Zulfiqar · July 2026 · For team discussion</p>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- SECTION 1: WHY THIS DOCUMENT -->
+<section>
+  <div class="section-label">Context</div>
+  <h2>Why This Document Exists</h2>
+  <p>Over the past few weeks I've been in conversation with several international private offices about sponsorship and commercial partnerships. These are organisations that regularly fund and support STEM, engineering, and youth development projects globally. Their feedback has been unanimous: sponsors want to back <strong>one team with one clear story</strong>. They don't want to navigate a holding structure, work out which sub-brand their logo sits under, or figure out who to contact.</p>
+  <p>This document proposes a structure that takes that feedback seriously. It's not about changing what we do — it's about presenting ourselves in a way that international and domestic sponsors recognise as professional, makes the competition portfolio cleaner, and keeps the workload manageable for a team of eight.</p>
+  <p>This is a proposal for discussion. Nothing here is final until the team agrees.</p>
+</section>
+
+<!-- SECTION 2: BRAND ARCHITECTURE -->
+<section>
+  <div class="section-label">Brand Architecture</div>
+  <h2>One Team. One Brand. One Story.</h2>
+  <p>We've discussed several options for how to structure the Chimera brand — sub-brands, sister brands, separate entities for eco and outreach. Having tested these ideas with sponsors, I'm proposing we go with the simplest possible structure.</p>
+
+  <div class="comparison">
+    <div class="compare-card rejected">
+      <h4>Multiple Brands (Rejected)</h4>
+      <p>Chimera Group as a parent holding Chimera Racing, Chimera Eco, and Chimera Vision as separate entities or sister brands.</p>
+      <p><strong>Problems:</strong> Requires separate branding, separate social media, separate sponsor conversations. Splits our eight people across multiple identities. Sponsors have told me directly they find this confusing — they want to know whose car their logo goes on.</p>
+    </div>
+    <div class="compare-card preferred">
+      <h4>Unified Brand (Proposed)</h4>
+      <p>Chimera Racing is the team. Everything — engineering, outreach, eco initiatives, community work — lives under that one name.</p>
+      <p><strong>Benefits:</strong> One logo, one social media presence, one pitch to sponsors, one portfolio for judges. Our sustainability and community work becomes part of what makes Chimera Racing distinctive, not a separate project competing for our time.</p>
+    </div>
+  </div>
+
+  <div class="callout callout-gold">
+    <div class="callout-title">Feedback from International Private Offices</div>
+    <p>"When we assess youth STEM projects for support, we look for a single, focused identity. A holding company or multi-brand structure at school level signals that the team is spending energy on corporate architecture instead of engineering. One name, one mission, one point of contact — that's what makes us confident a team is serious."</p>
+  </div>
+
+  <div class="structure-diagram">
+    <div class="brand-top">Chimera Racing</div>
+    <div class="brand-tagline">Engineered for Precision. Built for Performance.</div>
+    <div class="connector-line"></div>
+    <div class="pillars">
+      <div class="pillar">
+        <div class="pillar-icon"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14 5.25C14.483 5.25 14.875 5.642 14.875 6.125V13.125H21.875C22.358 13.125 22.75 13.517 22.75 14C22.75 14.483 22.358 14.875 21.875 14.875H14.875V21.875C14.875 22.358 14.483 22.75 14 22.75C13.517 22.75 13.125 22.358 13.125 21.875V14.875H6.125C5.642 14.875 5.25 14.483 5.25 14C5.25 13.517 5.642 13.125 6.125 13.125H13.125V6.125C13.125 5.642 13.517 5.25 14 5.25Z" fill="rgba(255,255,255,0.3)"/><circle cx="14" cy="14" r="10" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" fill="none"/><path d="M9 14L12 17L19 10" stroke="#D4AF37" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="pillar-name">Engineering</div>
+        <div class="pillar-desc">CAD, CFD, manufacturing, testing, car development</div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-icon"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="7" width="20" height="14" rx="2" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" fill="none"/><path d="M4 11H24" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/><path d="M8 15H14" stroke="#D4AF37" stroke-width="1.5" stroke-linecap="round"/><path d="M8 18H11" stroke="#D4AF37" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+        <div class="pillar-name">Enterprise</div>
+        <div class="pillar-desc">Sponsorship, finances, marketing, branding, website</div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-icon"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="14" cy="12" r="4" stroke="#D4AF37" stroke-width="1.5" fill="none"/><path d="M7 22C7 18.134 10.134 15 14 15C17.866 15 21 18.134 21 22" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" stroke-linecap="round" fill="none"/><path d="M19 9C19 9 20.5 7 22 8.5" stroke="rgba(255,255,255,0.3)" stroke-width="1.2" stroke-linecap="round" fill="none"/><path d="M9 9C9 9 7.5 7 6 8.5" stroke="rgba(255,255,255,0.3)" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg></div>
+        <div class="pillar-name">Community</div>
+        <div class="pillar-desc">Eco initiatives, outreach, STEM promotion, inclusivity</div>
+      </div>
+    </div>
+  </div>
+
+  <p>The community pillar is where our sustainability work, outreach, and any STEM promotion lives. It's not a separate brand — it's an integral part of the Chimera Racing story. This is exactly how professional motorsport teams handle it: McLaren doesn't have "McLaren Green" as a separate entity — their sustainability commitments are part of the McLaren Racing brand. This approach scores equally well with competition judges (they want to see community engagement integrated, not bolted on) and costs us zero extra effort in brand management.</p>
+
+  <div class="callout callout-red">
+    <div class="callout-title">What This Means in Practice</div>
+    <p>No "Chimera Group" on sponsor materials. No "Chimera Vision" or "Chimera Eco" as separate identities. One logo system, one set of social media accounts, one website, one sponsorship pack. Our eco and outreach work appears as a section within the portfolio and on the website — prominently, but under the Chimera Racing name.</p>
+  </div>
+</section>
+
+<!-- SECTION 3: TEAM ROLES -->
+<section>
+  <div class="section-label">Team Structure</div>
+  <h2>Roles and Responsibilities</h2>
+  <p>With eight people, every role needs to be clearly owned. The following structure maps to the STEM Racing judging criteria — engineering, enterprise, and team identity — and ensures nothing falls between the cracks.</p>
+
+  <div class="roles-grid">
+    <div class="role-row">
+      <div class="role-title">Project Manager</div>
+      <div class="role-desc">Overall coordination, timeline management, sponsor outreach, communication with Mr Balkham. Responsible for keeping the team informed — all key decisions and updates are shared in the group, not in private messages.</div>
+    </div>
+    <div class="role-row">
+      <div class="role-title">Design Engineer</div>
+      <div class="role-desc">CAD modelling, aerodynamic concept development, design iteration. Owns the car's shape and coordinates with the manufacturing engineer on feasibility.</div>
+    </div>
+    <div class="role-row">
+      <div class="role-title">CFD / Simulation</div>
+      <div class="role-desc">Ansys CFD analysis, mesh quality, boundary conditions, validation against wind tunnel testing. Requires Ansys-compatible Windows hardware.</div>
+    </div>
+    <div class="role-row">
+      <div class="role-title">Manufacturing Eng.</div>
+      <div class="role-desc">Fabrication planning, CNC operation, finishing, quality control. Coordinates with Design Engineer on tolerances and material selection.</div>
+    </div>
+    <div class="role-row">
+      <div class="role-title">Enterprise Lead</div>
+      <div class="role-desc">Sponsorship relationships, budget tracking, sponsor reporting. Works with PM on sponsor approaches but owns the spreadsheet and follow-ups.</div>
+    </div>
+    <div class="role-row">
+      <div class="role-title">Marketing / Brand</div>
+      <div class="role-desc">Social media, website updates, content creation, photography. Ensures sponsor logos are correctly displayed and promotional commitments are met.</div>
+    </div>
+    <div class="role-row">
+      <div class="role-title">Portfolio Lead</div>
+      <div class="role-desc">Competition portfolio development, documentation of the engineering and enterprise journey, presentation preparation.</div>
+    </div>
+    <div class="role-row">
+      <div class="role-title">Community / Outreach</div>
+      <div class="role-desc">Plans and runs STEM outreach activities, eco initiatives, and school events. Documents these for the portfolio and social media.</div>
+    </div>
+  </div>
+
+  <p class="muted">Not every person needs a unique role — some people will share responsibilities. The important thing is that every function listed above has a name next to it. If a function has no owner, it doesn't get done.</p>
+</section>
+
+<!-- SECTION 4: COMMUNICATION PROTOCOL -->
+<section>
+  <div class="section-label">Communication</div>
+  <h2>How We Share Information</h2>
+  <p>The single biggest risk to this project isn't engineering or money — it's information not reaching the right people at the right time. The following protocol is designed to fix that. It uses the WhatsApp group we already have, so there's nothing new to set up.</p>
+
+  <h3>The Core Rule</h3>
+  <div class="callout callout-red">
+    <div class="callout-title">Non-Negotiable</div>
+    <p>If it affects the team, it goes in the group. Sponsor updates, design decisions, budget changes, timeline shifts, new contacts — all of it. Private DMs are for personal conversations, not project decisions. If a decision was made in a DM, it isn't a team decision until it's been posted in the group.</p>
+  </div>
+
+  <h3>What Gets Shared and Where</h3>
+  <div class="protocol-grid">
+    <div class="protocol-row">
+      <span class="protocol-what">Sponsor Update</span>
+      <span class="protocol-where">Group Chat</span>
+      <span class="protocol-detail">Any time a sponsor is contacted, responds, commits, or declines — posted within 24 hours. Format: "[Sponsor Name] — [what happened] — [next step]."</span>
+    </div>
+    <div class="protocol-row">
+      <span class="protocol-what">Design Decision</span>
+      <span class="protocol-where">Group Chat</span>
+      <span class="protocol-detail">Any change to the car design, material selection, or manufacturing approach. Include the reason — "we're switching to X because Y."</span>
+    </div>
+    <div class="protocol-row">
+      <span class="protocol-what">Budget Change</span>
+      <span class="protocol-where">Group Chat</span>
+      <span class="protocol-detail">Any new cost, removed cost, or significant change to estimated spend. Reference the cost breakdown spreadsheet.</span>
+    </div>
+    <div class="protocol-row">
+      <span class="protocol-what">Weekly Update</span>
+      <span class="protocol-where">Group Chat</span>
+      <span class="protocol-detail">Every Sunday evening. PM posts a 5-line summary: what happened this week, what's planned next week, what's blocked, any decisions needed, any deadlines coming up.</span>
+    </div>
+    <div class="protocol-row">
+      <span class="protocol-what">Mr Balkham Brief</span>
+      <span class="protocol-where">Email or In-Person</span>
+      <span class="protocol-detail">PM provides Mr Balkham with a fortnightly update — progress, finances, and any school support needed. Can be a forwarded version of the weekly update.</span>
+    </div>
+    <div class="protocol-row">
+      <span class="protocol-what">Files / Documents</span>
+      <span class="protocol-where">Google Drive</span>
+      <span class="protocol-detail">All shared files (cost breakdown, sponsor pack, CAD exports, portfolio drafts) in one shared folder. Not sent as WhatsApp attachments that get buried.</span>
+    </div>
+  </div>
+
+  <h3>Response Expectations</h3>
+  <p>Not everyone needs to reply to every message. But if a message asks for input or a decision, the expectation is a response within 48 hours — even if that response is "I need more time." Silence isn't a no and it isn't a yes. It's a bottleneck.</p>
+</section>
+
+<!-- SECTION 5: DECISION FRAMEWORK -->
+<section>
+  <div class="section-label">Governance</div>
+  <h2>How Decisions Get Made</h2>
+  <p>Not every decision needs a team vote. But some decisions are too important for one person to make alone. The following matrix sets out who decides what.</p>
+
+  <div class="decision-grid">
+    <div class="decision-row header">
+      <span>Decision</span>
+      <span>Who Decides</span>
+      <span>Process</span>
+    </div>
+    <div class="decision-row">
+      <span class="decision-item">Car aerodynamic concept</span>
+      <span class="decision-who">Design + CFD Leads</span>
+      <span class="decision-process">Inform group</span>
+    </div>
+    <div class="decision-row">
+      <span class="decision-item">Material selection</span>
+      <span class="decision-who">Design + Manufacturing</span>
+      <span class="decision-process">Inform group + PM</span>
+    </div>
+    <div class="decision-row">
+      <span class="decision-item">Individual sponsor approach</span>
+      <span class="decision-who">PM + Enterprise Lead</span>
+      <span class="decision-process">Inform group</span>
+    </div>
+    <div class="decision-row">
+      <span class="decision-item">Spending over £100</span>
+      <span class="decision-who">PM + Enterprise Lead</span>
+      <span class="decision-process">Group approval needed</span>
+    </div>
+    <div class="decision-row">
+      <span class="decision-item">Spending over £500</span>
+      <span class="decision-who">Whole Team + Mr Balkham</span>
+      <span class="decision-process">Group vote + teacher sign-off</span>
+    </div>
+    <div class="decision-row">
+      <span class="decision-item">Brand identity changes</span>
+      <span class="decision-who">Whole Team</span>
+      <span class="decision-process">Group discussion + vote</span>
+    </div>
+    <div class="decision-row">
+      <span class="decision-item">Team membership changes</span>
+      <span class="decision-who">PM + Mr Balkham</span>
+      <span class="decision-process">Inform group</span>
+    </div>
+    <div class="decision-row">
+      <span class="decision-item">Major equipment purchase (CNC, laptop)</span>
+      <span class="decision-who">Whole Team + Mr Balkham</span>
+      <span class="decision-process">Costed proposal → group vote → teacher sign-off</span>
+    </div>
+    <div class="decision-row">
+      <span class="decision-item">Competition entry / timeline</span>
+      <span class="decision-who">PM</span>
+      <span class="decision-process">Inform group + Mr Balkham</span>
+    </div>
+    <div class="decision-row">
+      <span class="decision-item">New sub-brand or entity</span>
+      <span class="decision-who">Whole Team</span>
+      <span class="decision-process">Proposal required → group vote</span>
+    </div>
+  </div>
+
+  <div class="callout callout-green">
+    <div class="callout-title">Why This Matters</div>
+    <p>This isn't about slowing things down or adding bureaucracy. It's about making sure the team doesn't find out about a £2,800 CNC machine purchase or a new brand identity from a WhatsApp message that's already been decided. The PM should still move fast — but the group should know what's happening.</p>
+  </div>
+</section>
+
+<!-- SECTION 6: SPONSORSHIP APPROACH -->
+<section>
+  <div class="section-label">Sponsorship Strategy</div>
+  <h2>How the Unified Structure Helps Us Win Sponsors</h2>
+  <p>The unified structure isn't just tidier internally — it directly makes sponsorship easier. Here's how.</p>
+
+  <h3>One Pack, One Pitch, One Follow-Up</h3>
+  <p>With one brand, we produce one sponsorship pack. Every sponsor sees the same document — Chimera Racing, the engineering story, the community impact, the tiered packages. There's no confusion about whether their logo goes on "Chimera Racing" or "Chimera Vision" or "Chimera Group." It goes on the car, the kit, the pit display, and the social media. Done.</p>
+
+  <h3>The Sponsor Pack Includes Community — Without a Separate Brand</h3>
+  <p>Section 5 of the sponsorship pack covers our story and values. That's where the eco initiatives, STEM outreach, and inclusivity work lives. Sponsors love this — it means their brand is associated with education, youth development, and sustainability. They get all the CSR benefits without having to figure out a separate brand structure.</p>
+
+  <h3>Realistic Scale</h3>
+  <p>We're a team of eight. International private offices and corporate sponsors both respect honesty about scale. Telling a partner "we reach 200 people through school events and our Instagram following is 150" is more credible than presenting three separate brand entities with separate missions. The private offices I've spoken to were explicit about this — credibility wins funding, not corporate ambition without the headcount to back it up.</p>
+
+  <div class="callout callout-gold">
+    <div class="callout-title">Concrete Benefit</div>
+    <p>With this structure, we can produce the sponsorship pack, the website, and the portfolio in a consistent visual language — all referencing the same team name, the same logo system, and the same colour palette. A sponsor who receives the pack, visits the website, and then sees the car at competition encounters one professional identity. That consistency is what separates a serious team from a school project.</p>
+  </div>
+</section>
+
+<!-- SECTION 7: TIMELINE -->
+<section>
+  <div class="section-label">Timeline</div>
+  <h2>What Happens Next</h2>
+  <p>If the team agrees to this framework, the immediate next steps are clear.</p>
+
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-date">July 2026 — Now</div>
+      <div class="timeline-content">Agree operational framework. Finalise cost breakdown. Begin sponsorship pack. Start CAD development (3+ concepts). Set up shared Google Drive.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-date">August 2026</div>
+      <div class="timeline-content">Complete sponsorship pack and one-page summary. Launch website. Begin sponsor outreach — igus, Dell/Lenovo/HP, Mettis, Base Materials, local firms. Start CFD on first car concept.</div>
+    </div>
+    <div class="timeline-item future">
+      <div class="timeline-date">September 2026</div>
+      <div class="timeline-content">School return. Present to Mr Balkham. Launch community/outreach activities. Assign portfolio sections. Continue CAD iteration and CFD testing.</div>
+    </div>
+    <div class="timeline-item future">
+      <div class="timeline-date">October – November 2026</div>
+      <div class="timeline-content">Manufacturing begins. Sponsor logos integrated into livery. Pit display designed. Portfolio draft complete.</div>
+    </div>
+    <div class="timeline-item future">
+      <div class="timeline-date">December 2026</div>
+      <div class="timeline-content">Target: all core work complete. Car manufactured and tested. Portfolio finalised. Sponsor commitments fulfilled. January onwards is finishing touches only.</div>
+    </div>
+    <div class="timeline-item future">
+      <div class="timeline-date">January – February 2027</div>
+      <div class="timeline-content">Final testing and refinement. Competition preparation. Presentation rehearsals. Regional competition.</div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 8: SUMMARY -->
+<section>
+  <div class="section-label">Summary</div>
+  <h2>What I'm Asking the Team to Agree</h2>
+
+  <div class="callout callout-green">
+    <div class="callout-title">Five Decisions</div>
+    <p><strong>1.</strong> We operate as <strong>Chimera Racing</strong> — one brand, no sub-brands or sister brands. Our community and eco work lives under the Chimera Racing name.</p>
+    <p><strong>2.</strong> All project decisions and updates go in the <strong>WhatsApp group</strong>, not in private DMs. If it wasn't posted in the group, it isn't a team decision.</p>
+    <p><strong>3.</strong> Spending over £100 requires <strong>group approval</strong>. Spending over £500 requires <strong>Mr Balkham's sign-off</strong>.</p>
+    <p><strong>4.</strong> The PM posts a <strong>weekly update</strong> every Sunday — five lines, covering progress, plans, blockers, decisions, and deadlines.</p>
+    <p><strong>5.</strong> All shared files live in a <strong>Google Drive folder</strong>, not as WhatsApp attachments.</p>
+  </div>
+
+  <p>None of this changes anyone's role or reduces anyone's authority. It makes us look professional to sponsors, gives judges a clean team story, and makes sure everyone knows what's happening. That's it.</p>
+  <p>I'm putting this forward because the international private offices I've been in conversation with have been clear: this structure is what gets funding across the line. These are organisations that evaluate dozens of youth STEM projects — they know what works. Let's discuss it as a team and decide together.</p>
+</section>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p style="font-family: 'Oswald', sans-serif; font-size: 0.85rem; color: var(--text); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.75rem;">Chimera <span style="color: var(--red);">Racing</span></p>
+  <p>Operational Framework · July 2026</p>
+  <p style="margin-top: 1.5rem; font-size: 0.78rem; color: var(--text);">Proposed by: <strong>Yusuf Zulfiqar</strong></p>
+  <div style="display: flex; align-items: baseline; justify-content: center; gap: 0.5rem; margin-top: 0.75rem;">
+    <span style="font-size: 0.78rem; color: var(--text);">Signed off by (PM):</span>
+    <span style="display: inline-block; width: 200px; border-bottom: 1px solid var(--text); height: 1em;"></span>
+  </div>
+  <div style="display: flex; align-items: baseline; justify-content: center; gap: 0.5rem; margin-top: 0.6rem;">
+    <span style="font-size: 0.78rem; color: var(--text);">Date:</span>
+    <span style="display: inline-block; width: 140px; border-bottom: 1px solid var(--text); height: 1em;"></span>
+  </div>
+  <p style="margin-top: 1.5rem;">Internal document</p>
+</footer>
+
+</body>
+</html>
